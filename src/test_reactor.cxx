@@ -35,7 +35,7 @@ int main () {
     dydt.fill(999.0); // same as before
     compute_rates(2.0, y, p, step, dydt); // compute rates at t = 2 secsm right after step swicthed on
     cout << "dn after step = " << dydt[n_idx] << ", want 6.502\n"; // enough time to change n_r
-    cout << "dTf after steo = " << dydt[Tf_idx] << ", want 0\n"; // not enough time t change T_f
+    cout << "dTf after step = " << dydt[Tf_idx] << ", want 0\n"; // not enough time t change T_f
 
     return 0;
 }

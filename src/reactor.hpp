@@ -59,7 +59,7 @@ struct Scenario {
 // Method make_params() -> storing the typed in physical constants and computed/derived ones in Params struct
 //  Essentially just filling all the values obtained from sources necessary to calc state of rxr at given time and rates
 
-Params make_params() {
+inline Params make_params() { // inline included to avoid mult definition error
     Params p;
 
     // GROUP A -> values obtained from Chen & Ray, 2020
@@ -119,7 +119,7 @@ Params make_params() {
     return p;
 }
 
-State steady_state(const Params& p) { // Settting starting state vars of rxr to what they would be at steady state
+inline State steady_state(const Params& p) { // Settting starting state vars of rxr to what they would be at steady state
     State y;
     y.fill(1.0); // all to 1
     y[Tf_idx] = p.Tf_0; // overwrite for coolant and fuel temps
@@ -129,14 +129,14 @@ State steady_state(const Params& p) { // Settting starting state vars of rxr to 
 }
 
 // SCRIPTED REACTIVITY INPUT -> 0 b4 t_s, then D dollars (converted to absolute reactivity)
-double rho_ext(double t, const Params& p, const Scenario&sc) {
+inline double rho_ext(double t, const Params& p, const Scenario&sc) {
     if (t < sc.t_s) {
         return 0.0;
     }
     return sc.D * p.beta;
 }
 
-void compute_rates(double t, const State& y, const Params& p, const Scenario& sc, State & dydt) {
+inline void compute_rates(double t, const State& y, const Params& p, const Scenario& sc, State & dydt) {
     
     // Calc helper values needed for rate calcs
     const double Tc = 0.5 * (y[Tl_idx] + p.T_e); // avg coolant temp
