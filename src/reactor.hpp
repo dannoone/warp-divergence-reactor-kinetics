@@ -1,6 +1,5 @@
 #pragma once
 #include <array>
-using namespace std;
 
 // creating enum to denote which slot of state var array holds which var
 enum StateVarIndices {
@@ -12,7 +11,7 @@ enum StateVarIndices {
     X_idx = 10      // relative Xe-135
 };
 
-using State = array<double, 11>; // state -> nicknaem for the 11 doubles
+using State = std::array<double, 11>; // state -> nicknaem for the 11 doubles
 
 // creating struct to hold the params of rxr
 struct Params {
@@ -140,8 +139,8 @@ inline void compute_rates(double t, const State& y, const Params& p, const Scena
     
     // Calc helper values needed for rate calcs
     const double Tc = 0.5 * (y[Tl_idx] + p.T_e); // avg coolant temp
-    const double rho = rho_ext(t, p, sc) + p.alpha_f * (y[Tf_idx] - p.Tf_0)  
-                     + p.alpha_c * (Tc - p.Tc_0) // total reactivity, rho = 0 at starting state
+    const double rho = rho_ext(t, p, sc) + p.alpha_f * (y[Tf_idx] - p.Tf_0) // total reactivity, rho = 0 at starting state
+                     + p.alpha_c * (Tc - p.Tc_0) 
                      - p.k_X * (y[X_idx] - 1.0); 
     const double P = p.P_0 * y[n_idx]; // heat produced in MW 
     const double Q_fc = p.Omega * (y[Tf_idx] - Tc); // heat flowing from fuel to coolant
