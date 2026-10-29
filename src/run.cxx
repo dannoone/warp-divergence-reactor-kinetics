@@ -1,0 +1,68 @@
+#include <iostream>
+#include <fstream>
+#include <cmath>
+#include <string>
+#include "reactor.hxx"
+#include "solvers.hxx"
+#include <iomanip>
+using namespace std;
+
+// src/run.cxx D t_s t_end dt record_interval output_file.csv
+// 0           1  2  3     4  5               6
+
+int main(int argc, char * argv[]) {
+
+    if (argc < 7) { // check to ensure proper args passed
+        cout << "usage: run D t_s t_end dt record_interval output_file.csv" << endl;
+        return 1;
+    }
+
+    Params p = make_params();
+    State y = steady_state(p);
+    
+    double D = stod(argv[1]);
+    double t_s = stod(argv[2]);
+    double t_end = stod(argv[3]);
+    double dt = stod(argv[4]);
+    double record_interval = stod(argv[5]);
+    string output_file = argv[6];
+
+    // making sure dt, t_end, and interval are pos
+    if (dt <= 0 || t_end <= 0 || record_interval <= 0) {
+        cerr << "error: dt, t_end and record_interval must be positive" << endl;
+        return 1;
+    }
+
+
+    Scenario sc = {D, t_s, t_end};
+
+
+    // converting seconds into num steps, for writing to csv
+    long save_every = max(1ll, llround(record_interval / dt));
+    long n_steps = llround(t_end / dt);
+    double t = 0.0;
+
+    // making sure file can be written to
+    ofstream out(output_file);
+    if (!out) {
+        cerr << "error: could not open " << output_file << endl;
+        return 1;
+    }
+    out << "t,n_r,c1,c2,c3,c4,c5,c6,Tf,Tl,I,X\n"; // writing header to file
+    out << setprecision(12);
+
+    for (long k = 0; k <= n_steps; k++) {
+
+        if (k % save_every == 0) {
+            out << t;
+            for (int i = 0; i < 11; i++) {
+                out << "," << y[i];
+            }
+            out << "\n";
+        }
+
+        y = euler_step(t, y, dt, p, sc);
+        t += dt;
+    }
+
+}

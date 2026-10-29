@@ -2,3 +2,4 @@ test_reactor
 *.o
 *.out
 results/
+output/
