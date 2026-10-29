@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cmath>
-#include "reactor.hpp"
+#include "reactor.hxx"
 using namespace std;
 
 int main () {

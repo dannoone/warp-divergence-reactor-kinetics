@@ -1,5 +1,5 @@
 #pragma once
-#include "reactor.hpp"
+#include "reactor.hxx"
 
 // --- EULER INTEGRATION --- explicit solver --- //
 inline State euler_step(double t, const State & y, double dt, const Params & p, const Scenario & sc) {

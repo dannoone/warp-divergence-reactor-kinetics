@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cmath>
-#include "reactor.hpp"
-#include "solvers.hpp"
+#include "reactor.hxx"
+#include "solvers.hxx"
 using namespace std;
 
 // method to check if two doubles are "equal" within a tolerance level //
