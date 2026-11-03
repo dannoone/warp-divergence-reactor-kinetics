@@ -4,6 +4,7 @@
 #include <string>
 #include "reactor.hxx"
 #include "solvers.hxx"
+#include "misc_utils.hpp"
 #include <iomanip>
 using namespace std;
 
@@ -28,6 +29,8 @@ int main(int argc, char * argv[]) {
     double record_interval = stod(argv[6]);
 
     string note = (argc > 7) ? argv[7] : ""; // getting note if present in argv[6]
+
+    string solver = toLowerCase(solver_raw);
 
     // making sure dt, t_end, and interval are pos
     if (dt <= 0 || t_end <= 0 || record_interval <= 0) {
