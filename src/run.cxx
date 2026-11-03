@@ -7,12 +7,12 @@
 #include <iomanip>
 using namespace std;
 
-// src/run.cxx D t_s t_end dt record_interval output_file.csv
+// src/run.cxx D t_s t_end dt record_interval [note for run log]
 // 0           1  2  3     4  5               6
 
 int main(int argc, char * argv[]) {
 
-    if (argc < 7) { // check to ensure proper args passed
+    if (argc < 6) { // check to ensure proper args passed, changed now bc doing log, and automatic output file name, note for log is optional
         cout << "usage: run D t_s t_end dt record_interval output_file.csv" << endl;
         return 1;
     }
