@@ -41,6 +41,15 @@ int main(int argc, char * argv[]) {
 
     Scenario sc = {D, t_s, t_end};
 
+    // choosing correct solver to use, spec by user
+    using StepFn = State (*)(double, const State&, double, const Params&, const Scenario&);
+
+    StepFn step = nullptr;
+    if (solver == "euler") step = euler_step;
+    else if (solver == "rk4") step = nullptr; // still need to implement**
+    else {cerr << "unknown solver: " << solver << endl; return 1;} // give error message and return if input solver not expected 
+
+
 
     // converting seconds into num steps, for writing to csv
     long save_every = max(1ll, llround(record_interval / dt));
@@ -66,7 +75,7 @@ int main(int argc, char * argv[]) {
             out << "\n";
         }
 
-        y = euler_step(t, y, dt, p, sc);
+        y = step(t, y, dt, p, sc);
         t += dt;
     }
 
