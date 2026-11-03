@@ -7,12 +7,12 @@
 #include <iomanip>
 using namespace std;
 
-// src/run.cxx D t_s t_end dt record_interval [note for run log]
-// 0           1  2  3     4  5               6
+// build/run_fixed solver D t_s t_end dt record_interval [note for run log]*optional
+// 0         1      2 3   4     5  6               7
 
 int main(int argc, char * argv[]) {
 
-    if (argc < 6) { // check to ensure proper args passed, changed now bc doing log, and automatic output file name, note for log is optional
+    if (argc < 7) { // check to ensure proper args passed, changed now bc doing log, and automatic output file name, note for log is optional
         cout << "usage: run D t_s t_end dt record_interval output_file.csv" << endl;
         return 1;
     }
@@ -20,12 +20,14 @@ int main(int argc, char * argv[]) {
     Params p = make_params();
     State y = steady_state(p);
     
-    double D = stod(argv[1]);
-    double t_s = stod(argv[2]);
-    double t_end = stod(argv[3]);
-    double dt = stod(argv[4]);
-    double record_interval = stod(argv[5]);
-    string output_file = argv[6];
+    string solver_raw = argv[1]; // getting solver to use
+    double D = stod(argv[2]);
+    double t_s = stod(argv[3]);
+    double t_end = stod(argv[4]);
+    double dt = stod(argv[5]);
+    double record_interval = stod(argv[6]);
+
+    string note = (argc > 7) ? argv[7] : ""; // getting note if present in argv[6]
 
     // making sure dt, t_end, and interval are pos
     if (dt <= 0 || t_end <= 0 || record_interval <= 0) {
