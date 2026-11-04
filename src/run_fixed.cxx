@@ -49,7 +49,7 @@ int main(int argc, char * argv[]) {
 
     StepFn step = nullptr;
     if (solver == "euler") step = euler_step;
-    else if (solver == "rk4") step = nullptr; // still need to implement**
+    else if (solver == "rk4") { cerr << "rk4 not implemented yet" << endl; return 1; } // still need to implement**
     else {cerr << "unknown solver: " << solver << endl; return 1;} // give error message and return if input solver not expected 
 
 
