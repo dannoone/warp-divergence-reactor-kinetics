@@ -5,10 +5,10 @@
 #include <iomanip>
 #include <sstream>
 #include <chrono>
-using namespace std;
 #include "reactor.hxx"
 #include "solvers.hxx"
 #include "misc_utils.hpp"
+using namespace std;
 
 
 // build/run_fixed solver D t_s t_end dt record_interval [note for run log]*optional
