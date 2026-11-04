@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <sstream>
 #include <chrono>
+#include <filesystem>
 #include "reactor.hxx"
 #include "solvers.hxx"
 #include "misc_utils.hpp"
@@ -31,7 +32,7 @@ int main(int argc, char * argv[]) {
     double dt = stod(argv[5]);
     double record_interval = stod(argv[6]);
 
-    string note = (argc > 7) ? argv[7] : ""; // getting note if present in argv[6]
+    string note = (argc > 7) ? argv[7] : ""; // getting note if present in argv[7]
 
     string solver = toLowerCase(solver_raw);
 
@@ -53,6 +54,8 @@ int main(int argc, char * argv[]) {
     else {cerr << "unknown solver: " << solver << endl; return 1;} // give error message and return if input solver not expected 
 
 
+    // Making sure output directory is present
+    filesystem::create_directories("output"); // will do nothing if already exists
     // Getting RUN_ID by counting how many rows in run_log.csv so far...
     const string log_path = "output/run_log.csv";
     long lines = 0;
