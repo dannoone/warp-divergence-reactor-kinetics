@@ -49,3 +49,10 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
     return {y, n_steps};
     }
 
+
+    // --- adaptive step simulation for one rxr --- //
+    // ** NEED TO IMPLEMENT STILL **
+
+
+    // --- dispatcher to choose function based on user spec solver method  --- //
+    // ** NEED TO IMPLEMENT STILL **
