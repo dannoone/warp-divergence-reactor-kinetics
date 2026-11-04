@@ -1,8 +1,8 @@
 #pragma once
 #include "reactor.hxx"
-#include "misc_utils.hpp"
+#include "misc_utils.hxx"
 
-// Setting a shared signature for the setp functions
+// Setting a shared signature for the step functions
 using StepFn = State (*)(double, const State&, double, const Params&, const Scenario&);
 
 // --- function to fetch user spec step function/explicit solver --- //
