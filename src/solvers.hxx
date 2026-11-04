@@ -9,8 +9,8 @@ using StepFn = State (*)(double, const State&, double, const Params&, const Scen
 inline StepFn get_fixed_solver(const std::string & name) {
     std::string name_lower = toLowerCase(name);
     if (name_lower == "euler") {return euler_step;}
-    else if (name_lower == "rk4") {cerr << "rk4 not implemented yet. -> defaulted to euler"; return euler_step;} // will change when implement rk4
-    else {cerr << "unknown solver. -> defaulted to euler"; return euler_step;}
+    else if (name_lower == "rk4") {cerr << "rk4 not implemented yet"; return nullptr;} // will change when implement rk4
+    else {cerr << "unknown solver"; return nullptr;}
 }
 
 // --- EULER INTEGRATION --- explicit solver --- //
