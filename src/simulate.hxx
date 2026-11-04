@@ -4,3 +4,48 @@
 #include "reactor.hxx"
 #include "solvers.hxx"
 
+struct Row {
+    double t;
+    State y;
+}; // One saved traj pt
+
+struct SimResult {
+    State final_state;
+    long n_steps;
+};
+
+// --- fixed step simulation for one rxr --- //
+/**
+ * @brief fixed step simulation for one rxr in a given scenario
+ * 
+ * @param solver The name of solver to use {euler, rk4} input by user
+ * @param y0 Starting state of the rxr prior to simulation 
+ * @param p Parameters of the reactor (physical and derived constants)
+ * @param sc Input scenario of the rxr {reactivity input, when, how long to run for}
+ * @param dt Timestep for solver
+ * @param save_every If want to save tradjectory, how many seconds between saves
+ * @param tradjectory If chosen, vector to save trajectory state values to, nullptr by default
+ * 
+ * @return SimResult {final rxr state, number of steps taken by solver}
+ */
+inline SimResult simulate_fixed(const std::string & solver, const State y0, const Params & p, const Scenario & sc, 
+                                double dt, long save_every = 0, std::vector<Row> * tradjectory = nullptr) {
+
+    StepFn step = get_fixed_solver(solver);
+
+    int n_steps = round(sc.t_end / dt);
+
+    State y = y0;
+
+    for (int k = 0; k <= n_steps; k++) {
+        double t = k * dt;
+        if (tradjectory != nullptr && save_every > 0 && k % save_every == 0) {
+            Row new_row = {t, y};
+            tradjectory->push_back(new_row);
+        }
+        y = step(t, y, dt, p, sc);
+    }
+
+    return {y, n_steps};
+    }
+
