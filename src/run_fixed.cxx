@@ -17,7 +17,7 @@ using namespace std;
 int main(int argc, char * argv[]) {
 
     if (argc < 7) { // check to ensure proper args passed, changed now bc doing log, and automatic output file name, note for log is optional
-        cout << "usage: run D t_s t_end dt record_interval output_file.csv" << endl;
+        cout << "usage: run solver D t_s t_end dt record_interval [note_for_log]" << endl;
         return 1;
     }
 
