@@ -93,4 +93,5 @@ int main(int argc, char * argv[]) {
     }
     double runtime = chrono::duration<double>(chrono::steady_clock::now() - start).count();
 
+    //** STILL NEED TO WRITE LOG BLOCK */
 }
