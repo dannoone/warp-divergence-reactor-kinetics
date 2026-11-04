@@ -56,20 +56,12 @@ int main(int argc, char * argv[]) {
 
     // Making sure output directory is present
     filesystem::create_directories("output"); // will do nothing if already exists
-    // Getting RUN_ID by counting how many rows in run_log.csv so far...
+    
+    // Getting the output file name using run ID
     const string log_path = "output/run_log.csv";
-    long lines = 0;
-    {
-        ifstream in(log_path);
-        string line;
-        while (getline(in, line)) lines++;
-    }
-    long run_id = max(1L, lines);
 
-    // creating the output file name for the run
-    ostringstream name; // string builder
-    name << "output/run_" << setw(3) << setfill('0') << run_id << ".csv"; // padding for 3 digits, filling w/ 0s and putting last as run_id
-    string output_file = name.str();
+    long run_id = get_run_id(log_path);
+    string output_file = get_output_filename(run_id);
 
     // converting seconds into num steps, for writing to csv
     long save_every = max(1ll, llround(record_interval / dt));
