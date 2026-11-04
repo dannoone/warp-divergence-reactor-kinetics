@@ -2,14 +2,17 @@
 #include <fstream>
 #include <cmath>
 #include <string>
+#include <iomanip>
+#include <sstream>
+#include <chrono>
+using namespace std;
 #include "reactor.hxx"
 #include "solvers.hxx"
 #include "misc_utils.hpp"
-#include <iomanip>
-using namespace std;
+
 
 // build/run_fixed solver D t_s t_end dt record_interval [note for run log]*optional
-// 0         1      2 3   4     5  6               7
+// 0               1      2 3   4     5  6               7
 
 int main(int argc, char * argv[]) {
 
@@ -50,6 +53,20 @@ int main(int argc, char * argv[]) {
     else {cerr << "unknown solver: " << solver << endl; return 1;} // give error message and return if input solver not expected 
 
 
+    // Getting RUN_ID by counting how many rows in run_log.csv so far...
+    const string log_path = "output/run_log.csv";
+    long lines = 0;
+    {
+        ifstream in(log_path);
+        string line;
+        while (getline(in, line)) lines++;
+    }
+    long run_id = max(1L, lines);
+
+    // creating the output file name for the run
+    ostringstream name; // string builder
+    name << "output/run_" << setw(3) << setfill('0') << run_id << ".csv"; // padding for 3 digits, filling w/ 0s and putting last as run_id
+    string output_file = name.str();
 
     // converting seconds into num steps, for writing to csv
     long save_every = max(1ll, llround(record_interval / dt));
@@ -65,6 +82,7 @@ int main(int argc, char * argv[]) {
     out << "t,n_r,c1,c2,c3,c4,c5,c6,Tf,Tl,I,X\n"; // writing header to file
     out << setprecision(12);
 
+    auto start = chrono::steady_clock::now(); // tracking runtime of solver
     for (long k = 0; k <= n_steps; k++) {
 
         if (k % save_every == 0) {
@@ -78,5 +96,6 @@ int main(int argc, char * argv[]) {
         y = step(t, y, dt, p, sc);
         t += dt;
     }
+    double runtime = chrono::duration<double>(chrono::steady_clock::now() - start).count();
 
 }
