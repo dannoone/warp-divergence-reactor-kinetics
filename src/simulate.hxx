@@ -3,6 +3,8 @@
 #include <cmath>
 #include "reactor.hxx"
 #include "solvers.hxx"
+#include <string>
+#include <stdexcept>
 
 struct Row {
     double t;
@@ -23,7 +25,7 @@ struct SimResult {
  * @param p Parameters of the reactor (physical and derived constants)
  * @param sc Input scenario of the rxr {reactivity input, when, how long to run for}
  * @param dt Timestep for solver
- * @param save_every If want to save tradjectory, how many seconds between saves
+ * @param save_every If want to save tradjectory, how many steps between saves
  * @param tradjectory If chosen, vector to save trajectory state values to, nullptr by default
  * 
  * @return SimResult {final rxr state, number of steps taken by solver}
@@ -32,12 +34,13 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
                                 double dt, long save_every = 0, std::vector<Row> * tradjectory = nullptr) {
 
     StepFn step = get_fixed_solver(solver);
+    if (step == nullptr) throw std::invalid_argument("unknown solver: " + solver);
 
-    int n_steps = round(sc.t_end / dt);
+    long n_steps = std::llround(sc.t_end / dt);
 
     State y = y0;
 
-    for (int k = 0; k <= n_steps; k++) {
+    for (long k = 0; k <= n_steps; k++) {
         double t = k * dt;
         if (tradjectory != nullptr && save_every > 0 && k % save_every == 0) {
             Row new_row = {t, y};
