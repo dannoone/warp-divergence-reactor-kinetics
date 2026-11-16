@@ -17,7 +17,7 @@ int main (int argc, char ** argv) { // run with cmd: file solver_name save_every
     double dt = stod(argv[6]);
     string solver = toLowerCase(argv[1]);
     long save_every = stol(argv[2]);
-    vector<Row> traj();
+    vector<Row> traj;
 
-    SimResult resultFinal = simulate_fixed(solver, y0, p, sc, dt, save_every, traj);
+    SimResult resultFinal = simulate_fixed(solver, y0, p, sc, dt, save_every, &traj);
 }
