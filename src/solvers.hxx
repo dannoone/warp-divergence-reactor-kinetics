@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include "reactor.hxx"
 #include "misc_utils.hxx"
 
