@@ -42,19 +42,26 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
     """
     print("  \n  EQUILIBRIUM CHECKS ~")
     for path, length in zip(paths, sim_lengths):
+
+        # reading a given path to a df
         data = pd.read_csv(path)
 
+        # getting just the state cols
         states = data.drop(columns = "t")
 
+        # calculating how far each pt in each col is from its starting value, getting the max for each
         drift = (states - states.iloc[0]).abs().max()
 
+        # getting the largest distance of all state vars from steady state
         worst_drift = drift.max()
 
+        # seeing if SS was maintained
         if worst_drift <= tol:
-            check = "PASS"
+            check = "PASS" # yes
         else:
-            check = "*FAIL*"
+            check = "*FAIL*" # no
 
+        # setting time format to report
         if length/60 <= 1:
             length = length
             unit = "s"
@@ -65,19 +72,25 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
             length = length/60/60
             unit = "h"
 
+        # reporting test result
         print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
 
 def main():
+    # setting up to take cmd line args
     parser = argparse.ArgumentParser(description="validate one solver.")
     parser.add_argument("solver")
     args = parser.parse_args()
 
+    # getting the solver user spec
     print(f"== Validation: {args.solver} ==")
     solver = args.solver
 
+    # finding all equilibrium test csvs and their simulated runtimes
     paths, lengths = get_equil_csvs(solver)
 
+    # seeimg if steady state checks pass
     check_equilibrium(paths, lengths)
 
+# runnning main
 if __name__ == "__main__":
     main()
