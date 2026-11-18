@@ -1,7 +1,9 @@
 #pragma once
 #include <algorithm>
+#include <stdexcept>
 #include <cctype>
 #include <string>
+#include <filesystem>
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -30,4 +32,28 @@ inline std::string get_output_filename(long run_id) {
     std::string output_file = name.str();
 
     return output_file;
+}
+
+inline void append_log_row(const std::string & log_path, long run_id, const std::string & backend, 
+    const std::string solver, double D, double t_s, double t_end, double dt, double record_interval, 
+    long save_every, long n_steps, double final_n, double runtime_s, std::string note) {
+
+    // checking if log exists before opening
+    bool exists = std::filesystem::exists(log_path);
+
+    std::ofstream log(log_path, std::ios::app); // append mode
+    if (!log) throw std::runtime_error("could not open log: " + log_path);
+
+
+    // commas inside note would break csv...need to replace
+    std::replace(note.begin(), note.end(), ",", ";");
+
+    // if the log is not created yet, need to write header for it (append mode 'log' will create file if doesnt exsist)
+    if (!exists) {
+        log << "run_id,backend,solver,reactivity_input,time_input,sim_length,time_step,record_interval_steps,record_interval_secs,n_steps,final_n,runtime_s,note\n";
+    }
+
+    log << std::setprecision(12) 
+        << run_id << "," << backend << "," << solver << "," << D << "," << t_s << "," << t_end << "," << dt << "," 
+        << record_interval << "," << save_every << "," << n_steps << "," << final_n << "," << runtime_s << "," << note << "\n";
 }
