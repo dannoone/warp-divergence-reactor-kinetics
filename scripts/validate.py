@@ -27,8 +27,8 @@ def get_equil_csvs(solver):
     # getting CSV paths
     paths = [f"output/run_{id:03d}.csv" for id in run_ids]
 
-    print(paths)
+    return paths, rows["sim_length"].to_list()
 
 
 
-get_equil_csvs("euler")
+print(get_equil_csvs("euler"))
