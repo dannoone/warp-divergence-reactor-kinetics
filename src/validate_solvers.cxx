@@ -20,12 +20,16 @@ int main (int argc, char ** argv) {
     // setting rxr model to steady state in preparation for starting simulation w/ user spec config
     Params p = make_params();
     State y0 = steady_state(p);
+
     // setting values of scenario {D, t_s, t_end} from cmd args 3, 4, and 5 from argv (and casting to doubles from strings)
     Scenario sc = {stod(argv[2]), stod(argv[3]),  stod(argv[4])};
+
     // time step dt from argv
     double dt = stod(argv[5]);
+
     // solver from argv, set to lower case from misc_utils.hxx
     string solver = toLowerCase(argv[1]);
+
     // getting save every if present 
     long save_every;
     if (argc == 7) {
@@ -33,8 +37,13 @@ int main (int argc, char ** argv) {
     } else {
         save_every = 0;
     }
+
+    // getting note if present 
+    if (argc == 8) string note = argv[7];
     
+    // init traj vector to store time t and rxr state vars at time t
     vector<Row> traj;
 
+    // running simulation from user spec config
     SimResult resultFinal = simulate_fixed(solver, y0, p, sc, dt, save_every, &traj);
 }
