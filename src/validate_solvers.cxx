@@ -13,7 +13,7 @@ using namespace std;
 int main (int argc, char ** argv) { 
 
     if (argc < 6) {
-        cerr << "Usage: <executable> <solver_name> <reactivity> <time_reactivity> <time_end> <record_interval>*optional [note]*optional" << endl;
+        cerr << "Usage: <executable> <solver_name> <reactivity> <time_reactivity> <time_end> <time_step> <record_interval>*optional [note]*optional" << endl;
         return 1;
     }
 
@@ -33,7 +33,14 @@ int main (int argc, char ** argv) {
     // getting save every if present 
     long save_every;
     if (argc >= 7) {
-        save_every = max(1ll, llround(stod(argv[6]) / dt)); // converting from user input seconds to steps-based recording interval
+        double save_every = stod(argv[6]);
+
+        if (save_every < 0) {
+            cerr << "Error: record interval <save_every>: " << save_every << " [must be positive]" << endl;
+            return 1;
+        }
+
+        save_every = max(1ll, llround(save_every / dt)); // converting from user input seconds to steps-based recording interval
     } else {
         save_every = 0;
     }

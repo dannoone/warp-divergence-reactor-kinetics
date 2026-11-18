@@ -37,16 +37,9 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
     StepFn step = get_fixed_solver(solver);
     if (step == nullptr) throw std::invalid_argument("unknown solver: " + solver);
 
-    if (dt <= 0) {
-        std::cerr << "Error: invalid time step <dt> " << dt << " [must be positive]" << std::endl;
-        return {1, 1};
-    } else if (sc.t_end <= 0) {
-        std::cerr << "Error: invalid end time <t_end>: " << sc.t_end << " [must be positive]" << std::endl;
-        return {1, 1};
-    } else if (save_every < 0) {
-        std::cerr << "Error: invalid record interval <save_every>: " << save_every << " [must be positive]" << std::endl;
-        return {1, 1};
-    }
+    if (dt <= 0) throw std::invalid_argument("dt must be positive");
+    if (sc.t_end <= 0) throw std::invalid_argument("t_end must be positive");
+    if (save_every < 0) throw std::invalid_argument("save_every must be >= 0");
 
     long n_steps = std::llround(sc.t_end / dt);
 
