@@ -34,17 +34,16 @@ int main (int argc, char ** argv) {
     double dt = stod(argv[5]);
 
     // getting save every if present 
-    double save_every = stod(argv[6]);
+    long save_every = 0;
     if (argc >= 7) {
-        
-        if (save_every < 0) {
-            cerr << "Error: record interval <save_every>: " << save_every << " [must be positive]" << endl;
+        double record_interval = stod(argv[6]);
+
+        if (record_interval < 0) {
+            cerr << "Error: record interval: " << record_interval << " [must be positive]" << endl;
             return 1;
         }
 
-        save_every = max(1ll, llround(save_every / dt)); // converting from user input seconds to steps-based recording interval
-    } else {
-        save_every = 0;
+        save_every = max(1ll, llround(record_interval / dt)); // converting from user input seconds to steps-based recording interval
     }
 
     // getting note if present 
