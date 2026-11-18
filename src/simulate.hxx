@@ -42,11 +42,16 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
 
     for (long k = 0; k <= n_steps; k++) {
         double t = k * dt;
+
         if (tradjectory != nullptr && save_every > 0 && k % save_every == 0) {
             Row new_row = {t, y};
             tradjectory->push_back(new_row);
         }
-        y = step(t, y, dt, p, sc);
+
+        if (k < n_steps) {
+            y = step(t, y, dt, p, sc);
+        }
+        
     }
 
     return {y, n_steps};
