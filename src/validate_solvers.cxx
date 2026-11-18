@@ -32,8 +32,8 @@ int main (int argc, char ** argv) {
 
     // getting save every if present 
     long save_every;
-    if (argc == 7) {
-        save_every = max(1ll, llround(stol(argv[6]) / dt));
+    if (argc >= 7) {
+        save_every = max(1ll, llround(stod(argv[6]) / dt)); // converting from user input seconds to steps-based recording interval
     } else {
         save_every = 0;
     }
