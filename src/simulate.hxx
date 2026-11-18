@@ -46,7 +46,7 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
     State y = y0;
 
     for (long k = 0; k <= n_steps; k++) {
-        double t = k * dt;
+        double t = (double) k * dt;
 
         if (trajectory != nullptr && save_every > 0 && k % save_every == 0) {
             Row new_row = {t, y};
