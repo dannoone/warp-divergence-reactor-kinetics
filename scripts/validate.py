@@ -40,6 +40,7 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
             tol (float64): tolerance level for reporting maintencance of steady state
 
     """
+    print("  \n  EQUILIBRIUM CHECKS ~")
     for path, length in zip(paths, sim_lengths):
         data = pd.read_csv(path)
 
@@ -64,7 +65,7 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
             length = length/60/60
             unit = "h"
 
-        print(f"equilibrium check {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
+        print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
 
 def main():
     parser = argparse.ArgumentParser(description="validate one solver.")
