@@ -25,6 +25,6 @@ inline State euler_step(double t, const State & y, double dt, const Params & p, 
 inline StepFn get_fixed_solver(const std::string & name) {
     std::string name_lower = toLowerCase(name);
     if (name_lower == "euler") {return euler_step;}
-    else if (name_lower == "rk4") {std::cerr << "rk4 not implemented yet"; return nullptr;} // will change when implement rk4
+    else if (name_lower == "rk4") {std::cerr << "rk4 not implemented yet\n"; return nullptr;} // will change when implement rk4
     else {return nullptr;}
 }

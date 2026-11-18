@@ -1,5 +1,8 @@
 #include <vector>
 #include <cmath>
+#include <chrono>
+#include <iostream>
+#include <exception>
 #include "reactor.hxx"
 #include "solvers.hxx"
 #include "simulate.hxx"
@@ -51,6 +54,19 @@ int main (int argc, char ** argv) {
     // init traj vector to store time t and rxr state vars at time t
     vector<Row> traj;
 
-    // running simulation from user spec config
-    SimResult resultFinal = simulate_fixed(solver, y0, p, sc, dt, save_every, &traj);
+    try {
+        // running simulation from user spec config
+        auto start = chrono::steady_clock::now();
+        SimResult resultFinal = simulate_fixed(solver, y0, p, sc, dt, save_every, &traj);
+        auto end = chrono::steady_clock::now();
+        double run_time = chrono::duration<double>(end - start).count();
+
+        cout << "steps = " << resultFinal.n_steps
+             << "\n  saved_rows = " << traj.size()
+             << "\n  final n = " << resultFinal.final_state[n_idx] 
+             << "\n  runtime = " << run_time << "s" << endl;
+    } catch (const exception & e) {
+        cerr << "Error: " << e.what() << endl;
+        return 1;
+    }
 }
