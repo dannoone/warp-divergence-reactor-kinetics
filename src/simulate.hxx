@@ -31,7 +31,7 @@ struct SimResult {
  * @return SimResult {final rxr state, number of steps taken by solver}
  */
 inline SimResult simulate_fixed(const std::string & solver, const State y0, const Params & p, const Scenario & sc, 
-                                double dt, long save_every = 0, std::vector<Row> * tradjectory = nullptr) {
+                                double dt, long save_every = 0, std::vector<Row> * trajectory = nullptr) {
 
     // fetching correct solver step function, & throwing if solver is invalid
     StepFn step = get_fixed_solver(solver);
@@ -48,9 +48,9 @@ inline SimResult simulate_fixed(const std::string & solver, const State y0, cons
     for (long k = 0; k <= n_steps; k++) {
         double t = k * dt;
 
-        if (tradjectory != nullptr && save_every > 0 && k % save_every == 0) {
+        if (trajectory != nullptr && save_every > 0 && k % save_every == 0) {
             Row new_row = {t, y};
-            tradjectory->push_back(new_row);
+            trajectory->push_back(new_row);
         }
 
         if (k < n_steps) {
