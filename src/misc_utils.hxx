@@ -46,7 +46,7 @@ inline void append_log_row(const std::string & log_path, long run_id, const std:
 
 
     // commas inside note would break csv...need to replace
-    std::replace(note.begin(), note.end(), ",", ";");
+    std::replace(note.begin(), note.end(), ',', ';');
 
     // if the log is not created yet, need to write header for it (append mode 'log' will create file if doesnt exsist)
     if (!exists) {

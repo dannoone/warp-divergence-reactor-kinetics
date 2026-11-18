@@ -38,8 +38,11 @@ int main (int argc, char ** argv) {
 
     // getting save every if present 
     long save_every = 0;
+    double record_interval_placeholder = 0.0;
+
     if (argc >= 7) {
         double record_interval = stod(argv[6]);
+        record_interval_placeholder = record_interval;
 
         if (record_interval < 0) {
             cerr << "Error: record interval: " << record_interval << " [must be positive]" << endl;
@@ -67,13 +70,16 @@ int main (int argc, char ** argv) {
              << "\n  final n = " << resultFinal.final_state[n_idx] 
              << "\n  runtime = " << run_time << "s" << endl;
 
+        // log path
+        filesystem::create_directories("output"); // create output dir if does not exist
+        string log_path = "output/validation_log.csv";
+        long run_id = get_run_id(log_path); // getting this specific run's id
+
         // saving traj results to a csv
         if (save_every > 0) {
-            filesystem::create_directories("output"); // create output dir if does not exist
-            long run_id = get_run_id("output/run_log.csv"); // getting this specific run id, **NEED TO MAKE A LOG WRITER**
             string filename = get_output_filename(run_id); // output sim data filename
-
             ofstream out(filename); // output stream init
+
             if (!out) {
                 cerr << "Error: could not open " << filename << endl; // error if could NOT open
                 return 1;
@@ -92,6 +98,9 @@ int main (int argc, char ** argv) {
 
             cout << "wrote " << traj.size() << " rows to " << filename << endl; // confirmation message
         }
+
+        append_log_row(log_path, run_id, "sequential", solver, sc.D, sc.t_s, sc.t_end, dt, save_every, record_interval_placeholder, resultFinal.n_steps, resultFinal.final_state[n_idx], run_time, note);
+
     } catch (const exception & e) {
         cerr << "Error: " << e.what() << endl;
         return 1;
