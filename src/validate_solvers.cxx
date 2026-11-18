@@ -21,19 +21,19 @@ int main (int argc, char ** argv) {
     Params p = make_params();
     State y0 = steady_state(p);
 
+    // solver from argv, set to lower case from misc_utils.hxx
+    string solver = toLowerCase(argv[1]);
+
     // setting values of scenario {D, t_s, t_end} from cmd args 3, 4, and 5 from argv (and casting to doubles from strings)
     Scenario sc = {stod(argv[2]), stod(argv[3]),  stod(argv[4])};
 
     // time step dt from argv
     double dt = stod(argv[5]);
 
-    // solver from argv, set to lower case from misc_utils.hxx
-    string solver = toLowerCase(argv[1]);
-
     // getting save every if present 
     long save_every;
     if (argc == 7) {
-        save_every = stol(argv[6]);
+        save_every = max(1ll, llround(stol(argv[6]) / dt));
     } else {
         save_every = 0;
     }
