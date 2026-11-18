@@ -69,28 +69,28 @@ int main (int argc, char ** argv) {
 
         // saving traj results to a csv
         if (save_every > 0) {
-            filesystem::create_directories("output");
-            long run_id = get_run_id("output/run_log.csv");
-            string filename = get_output_filename(run_id);
+            filesystem::create_directories("output"); // create output dir if does not exist
+            long run_id = get_run_id("output/run_log.csv"); // getting this specific run id, **NEED TO MAKE A LOG WRITER**
+            string filename = get_output_filename(run_id); // output sim data filename
 
-            ofstream out(filename);
+            ofstream out(filename); // output stream init
             if (!out) {
-                cerr << "Error: could not open " << filename << endl;
+                cerr << "Error: could not open " << filename << endl; // error if could NOT open
                 return 1;
             }
 
-            out << setprecision(12);
-            out << "t,n,c1,c2,c3,c4,c5,c6,Tf,Tl,I,X\n";
+            out << setprecision(12); 
+            out << "t,n,c1,c2,c3,c4,c5,c6,Tf,Tl,I,X\n"; // csv header row
             
             for (const Row& row : traj) {
                 out << row.t;
-                for (int i = 0; i < 11; i++) {
+                for (int i = 0; i < 11; i++) { // writing data for each Row in traj vector
                     out << "," << row.y[i];
                 }
                 out << "\n";
             }
 
-            cout << "wrote " << traj.size() << " rows to " << filename << endl;
+            cout << "wrote " << traj.size() << " rows to " << filename << endl; // confirmation message
         }
     } catch (const exception & e) {
         cerr << "Error: " << e.what() << endl;
