@@ -12,7 +12,7 @@ using namespace std;
                                 // double dt, long save_every = 0, std::vector<Row> * tradjectory = nullptr)
 
 // run with cmd: file solver_name D t_s t_end dt  save_every*optional [note]*optional
-              // 1    2           3 4   5     6   7                   8
+              // 0    1           2 3   4     5   6                   7
 int main (int argc, char ** argv) { 
 
     if (argc < 6) {
@@ -34,10 +34,9 @@ int main (int argc, char ** argv) {
     double dt = stod(argv[5]);
 
     // getting save every if present 
-    long save_every;
+    double save_every = stod(argv[6]);
     if (argc >= 7) {
-        double save_every = stod(argv[6]);
-
+        
         if (save_every < 0) {
             cerr << "Error: record interval <save_every>: " << save_every << " [must be positive]" << endl;
             return 1;
