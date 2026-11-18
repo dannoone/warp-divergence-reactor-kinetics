@@ -47,7 +47,7 @@ int main (int argc, char ** argv) {
     }
 
     // getting note if present 
-    if (argc == 8) string note = argv[7];
+    string note = (argc >= 8) ? argv[7] : "";
     
     // init traj vector to store time t and rxr state vars at time t
     vector<Row> traj;
