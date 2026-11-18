@@ -1,6 +1,9 @@
 #include <vector>
 #include <cmath>
 #include <chrono>
+#include <fstream>
+#include <filesystem>
+#include <iomanip>
 #include <iostream>
 #include <exception>
 #include "reactor.hxx"
@@ -63,6 +66,32 @@ int main (int argc, char ** argv) {
              << "\n  saved_rows = " << traj.size()
              << "\n  final n = " << resultFinal.final_state[n_idx] 
              << "\n  runtime = " << run_time << "s" << endl;
+
+        // saving traj results to a csv
+        if (save_every > 0) {
+            filesystem::create_directories("output");
+            long run_id = get_run_id("output/run_log.csv");
+            string filename = get_output_filename(run_id);
+
+            ofstream out(filename);
+            if (!out) {
+                cerr << "Error: could not open " << filename << endl;
+                return 1;
+            }
+
+            out << setprecision(12);
+            out << "t,n,c1,c2,c3,c4,c5,c6,Tf,Tl,I,X\n";
+            
+            for (const Row& row : traj) {
+                out << row.t;
+                for (int i = 0; i < 11; i++) {
+                    out << "," << row.y[i];
+                }
+                out << "\n";
+            }
+
+            cout << "wrote " << traj.size() << " rows to " << filename << endl;
+        }
     } catch (const exception & e) {
         cerr << "Error: " << e.what() << endl;
         return 1;
