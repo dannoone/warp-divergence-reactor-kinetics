@@ -1,18 +1,17 @@
 import argparse
 import pandas as pd
-import numpy as np
 
 log_path = "output/validation_log.csv"
 
 def get_equil_csvs(solver):
     """
-        Function will use the input solver name to get all csvs which will be used for an equilibrium check
+        Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
 
         Input:
             solver (string): the solver to run validation checks for
 
         Returns:
-            equil_csvs (np array): array will all of the csv names which will be used for specifically equilibirum checks
+            equil_csvs (list): list will all of the csv names which will be used for specifically equilibirum checks
     """
 
     # reading log
@@ -31,4 +30,53 @@ def get_equil_csvs(solver):
 
 
 
-print(get_equil_csvs("euler"))
+def check_equilibrium(paths, sim_lengths, tol = 1e-10):
+    """
+        Function takes in csv paths, simulation lengths, and a default tolerance, and reports if the run maintained the rxr steady state
+
+        Input: 
+            paths (list): list of csv paths to evaluate
+            sim_lengths (list): list of simulation lengths in seconds
+            tol (float64): tolerance level for reporting maintencance of steady state
+
+    """
+    for path, length in zip(paths, sim_lengths):
+        data = pd.read_csv(path)
+
+        states = data.drop(columns = "t")
+
+        drift = (states - states.iloc[0]).abs().max()
+
+        worst_drift = drift.max()
+
+        if worst_drift <= tol:
+            check = "PASS"
+        else:
+            check = "*FAIL*"
+
+        if length/60 <= 1:
+            length = length
+            unit = "s"
+        elif (length/60 > 1) & (length/60/60 <= 1):
+            length = length/60
+            unit = "m"
+        else:
+            length = length/60/60
+            unit = "h"
+
+        print(f"equilibrium check {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
+
+def main():
+    parser = argparse.ArgumentParser(description="validate one solver.")
+    parser.add_argument("solver")
+    args = parser.parse_args()
+
+    print(f"== Validation: {args.solver} ==")
+    solver = args.solver
+
+    paths, lengths = get_equil_csvs(solver)
+
+    check_equilibrium(paths, lengths)
+
+if __name__ == "__main__":
+    main()
