@@ -35,8 +35,8 @@ inline std::string get_output_filename(long run_id) {
 }
 
 inline void append_log_row(const std::string & log_path, long run_id, const std::string & backend, 
-    const std::string solver, double D, double t_s, double t_end, double dt, double record_interval, 
-    long save_every, long n_steps, double final_n, double runtime_s, std::string note) {
+    const std::string solver, double D, double t_s, double t_end, double dt, double record_interval_steps, 
+    long record_interval_secs, long n_steps, double final_n, double runtime_s, std::string note) {
 
     // checking if log exists before opening
     bool exists = std::filesystem::exists(log_path);
@@ -50,10 +50,14 @@ inline void append_log_row(const std::string & log_path, long run_id, const std:
 
     // if the log is not created yet, need to write header for it (append mode 'log' will create file if doesnt exsist)
     if (!exists) {
-        log << "run_id,backend,solver,reactivity_input,time_input,sim_length,time_step,record_interval_steps,record_interval_secs,n_steps,final_n,runtime_s,note\n";
+        log << "run_id,backend,solver,reactivity_input,time_input,sim_length,time_step,record_interval_steps,record_interval_secs,record_interval_mins,record_interval_hrs,n_steps,final_n,runtime_s,note\n";
     }
+
+    // calculating the mins and hrs for record_interval in secs
+    double record_interval_mins = record_interval_secs / 60 ;
+    double record_interval_hrs = record_interval_mins / 60;
 
     log << std::setprecision(12) 
         << run_id << "," << backend << "," << solver << "," << D << "," << t_s << "," << t_end << "," << dt << "," 
-        << record_interval << "," << save_every << "," << n_steps << "," << final_n << "," << runtime_s << "," << note << "\n";
+        << record_interval_steps << "," << record_interval_secs << "," << record_interval_mins << "," << record_interval_hrs << "," << n_steps << "," << final_n << "," << runtime_s << "," << note << "\n";
 }
