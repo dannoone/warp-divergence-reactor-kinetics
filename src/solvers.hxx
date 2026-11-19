@@ -21,6 +21,11 @@ inline State euler_step(double t, const State & y, double dt, const Params & p, 
     return y_new;
 }
 
+// --- RK4 --- explicit solver --- //
+inline State rk4_step(double t, const State & y, double dt, const Params & p, const Scenario & sc) {
+    std::cerr << "Error: unimplemented method 'rk4_step()'";
+}
+
 // --- function to fetch user spec step function/explicit solver --- //
 inline StepFn get_fixed_solver(const std::string & name) {
     std::string name_lower = toLowerCase(name);
