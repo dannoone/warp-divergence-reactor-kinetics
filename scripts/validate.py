@@ -101,6 +101,9 @@ def get_conv_csvs(solver):
 
     return paths, rows["sim_length"].to_list()
 
+def check_convergence():
+    print("Unimplemented Method: 'check_convergence()'")
+
 def main():
     # setting up to take cmd line args
     parser = argparse.ArgumentParser(description="validate one solver.")
