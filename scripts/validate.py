@@ -167,17 +167,18 @@ def check_convergence(solver, log_path, sim_length, ratio_tol = 1.5):
 
     # finding those slope values (Cs) as discussed above signature
     print(f"  \n  CONVERGENCE CHECKS [{length}{unit}] ~")
+    print(f"    {'dt_a':>8}    {'dt_b':>8}     {'max |dn|':>10}    {'slope':>10}")
     for i in range(len(paths) - 1):
         diff = np.abs(ns[i] - ns[i + 1]).max() # take the n col from a and find abs diff from n col of b, get the max abs diff
         slope = diff / abs(dts[i] - dts[i + 1]) # take this max abs diff between n cols of runs a and b to get C by dividing by abs dif of time steps (dts)
         Cs.append(slope) # append it to the list
-        print(f"    {dts[i]} -> {dts[i+1]}    max|dn| {diff:.2e}    slope {slope:.3e}")
+        print(f"    {dts[i]:>8}    {dts[i+1]:>8}    {diff:>10.2e}    {slope:>10.3e}")
 
     # judging convergence: two smallest dt pairs should have about same slope
     a, b = Cs[-2], Cs[-1]
     ratio = max(a,b) / min(a,b)
     status = "PASS" if ratio <= ratio_tol else "*FAIL*"
-    print(f"    \n      ~last two slopes~: {status} -- -- -- {'only' if status == "PASS" else ""} differ by x{ratio:.2f}\n")
+    print(f"    \n      {status} -- -- -- last pair {'only' if status == "PASS" else ""} differs by x{ratio:.2f}\n")
 
 
 
