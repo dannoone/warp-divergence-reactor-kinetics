@@ -78,10 +78,11 @@ def check_equilibrium(solver, log_path, tol = 1e-10):
         # reporting test result
         print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>")
 
-def get_conv_csvs(solver, log_path):
+def get_conv_csvs(solver, log_path, sim_length):
 
     """
-            Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
+            Function will use the input solver name to get all csvs which will be used for an convergence check. All which are from that solver, 
+            and have 'conv' in the notes col, and specified sim_length
     
             Input:
                 solver (string): the solver to run validation checks for
@@ -94,7 +95,7 @@ def get_conv_csvs(solver, log_path):
     log = pd.read_csv(log_path) 
     
     ## getting rows from log where solver is the one specified, and the runs are for convergence checks 
-    rows = log[(log["solver"] == solver) & (log["note"].str.contains("conv", na=False))]
+    rows = log[(log["solver"] == solver) & (log["note"].str.contains("conv", na=False)) & (log["sim_length"] == sim_length)]
     
     # getting run IDs to find CSV paths
     run_ids = rows["run_id"].to_list()
@@ -116,10 +117,10 @@ def get_conv_csvs(solver, log_path):
             # 1st order methods (EULER) -> neigboring pairs should give same slope C -> NO? something wrong w/ solver
             # higher order (RK4) -> slopes fall as dt shrinks
 
-def check_convergence(solver, log_path, ratio_tol = 1.5):
+def check_convergence(solver, log_path, sim_length, ratio_tol = 1.5):
 
     # getting csv paths and sim lengths
-    paths, lengths, dts = get_conv_csvs(solver, log_path)
+    paths, lengths, dts = get_conv_csvs(solver, log_path, sim_length)
 
     temp_df = pd.DataFrame({
         "dts": dts,
@@ -149,15 +150,28 @@ def check_convergence(solver, log_path, ratio_tol = 1.5):
     # getting relative power level cols for each conv run
     ns = [df["n"].to_numpy() for df in data]
 
+    # init for Cs list
     Cs = []
 
+    length = sim_length
+
+    if length/60 <= 1:
+        length = length
+        unit = "s"
+    elif (length/60 > 1) & (length/60/60 <= 1):
+        length = length/60
+        unit = "m"
+    else:
+        length = length/60/60
+        unit = "h"
+
     # finding those slope values (Cs) as discussed above signature
-    print("  \n  CONVERGENCE CHECKS ~")
+    print(f"  \n  CONVERGENCE CHECKS [{length}{unit}] ~")
     for i in range(len(paths) - 1):
         diff = np.abs(ns[i] - ns[i + 1]).max() # take the n col from a and find abs diff from n col of b, get the max abs diff
         slope = diff / abs(dts[i] - dts[i + 1]) # take this max abs diff between n cols of runs a and b to get C by dividing by abs dif of time steps (dts)
         Cs.append(slope) # append it to the list
-        print(f"    {dts[i]} -> {dts[i+1]}    max|dn| {diff:.2e}    slope {slope:.3f}")
+        print(f"    {dts[i]} -> {dts[i+1]}    max|dn| {diff:.2e}    slope {slope:.3e}")
 
     # judging convergence: two smallest dt pairs should have about same slope
     a, b = Cs[-2], Cs[-1]
@@ -185,7 +199,8 @@ def main():
     check_equilibrium(solver, log_path)
 
     # checking if solver converges
-    check_convergence(solver, log_path)
+    check_convergence(solver, log_path, 300) # first for short term, looking at fast moving state vars
+    check_convergence(solver, log_path, 172800) # then to see how long term is w/ I/Xe (coupled w/ n so effects would show)
 
     
 
