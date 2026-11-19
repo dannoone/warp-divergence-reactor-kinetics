@@ -1,5 +1,6 @@
 import argparse
 import pandas as pd
+import numpy as np
 
 def get_equil_csvs(solver, log_path):
     """
@@ -127,7 +128,9 @@ def check_convergence(solver, log_path, ratio_tol = 1.5):
     # getting a list of data from all runs in convergence check
     data = [pd.read_csv(path) for path in paths]
 
-
+    for df in data[1:]:
+        if len(df) != len(data[0]) or not np.allclose(df["t"], data[0]["t"]):
+            raise SystemExit("convergence runs don't share the same save times")
 
 
     ns = [df["n"].to_numpy() for df in data]
