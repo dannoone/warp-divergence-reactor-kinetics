@@ -1,9 +1,7 @@
 import argparse
 import pandas as pd
 
-log_path = "output/validation_log.csv"
-
-def get_equil_csvs(solver):
+def get_equil_csvs(solver, log_path):
     """
         Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
 
@@ -30,7 +28,7 @@ def get_equil_csvs(solver):
 
 
 
-def check_equilibrium(paths, sim_lengths, tol = 1e-10):
+def check_equilibrium(solver, log_path, tol = 1e-10):
     """
         Function takes in csv paths, simulation lengths, and a default tolerance, and reports if the run maintained the rxr steady state
 
@@ -40,8 +38,12 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
             tol (float64): tolerance level for reporting maintencance of steady state
 
     """
+
+    # getting steady-state check runs from log
+
+    paths, lengths = get_equil_csvs(solver, log_path)
     print("  \n  EQUILIBRIUM CHECKS ~")
-    for path, length in zip(paths, sim_lengths):
+    for path, length in zip(paths, lengths):
 
         # reading a given path to a df
         data = pd.read_csv(path)
@@ -75,7 +77,7 @@ def check_equilibrium(paths, sim_lengths, tol = 1e-10):
         # reporting test result
         print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
 
-def get_conv_csvs(solver):
+def get_conv_csvs(solver, log_path):
 
     """
             Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
@@ -101,28 +103,60 @@ def get_conv_csvs(solver):
 
     return paths, rows["sim_length"].to_list()
 
-def check_convergence():
-    print("Unimplemented Method: 'check_convergence()'")
+# SOME NOTES ON CONVERGENCE CHECKS
+# euler -> 1st order method, for step size dt, off from true answer by amt propto h
+        # n_h(t) approx = n_true(t) + C * h (C => some constant depends on prob)
+            # do NOT know n_true, bc no formula for full rxr model, cannot measure error directly
+
+        # MUST USE A TRICK: subtract two runs w/ different step sizes -> unknown true answer cancels (done below for two runs a and b w/ dif dts)
+            # n_a - n_b ~= (n_true + C*dt_a) - (n_true + C*dt_b) = C * (dt_a - dt_b)
+                # dividing both sided by (dt_a - dt_b) => C -> this is the "SLOPE"
+
+            # 1st order methods (EULER) -> neigboring pairs should give same slope C -> NO? something wrong w/ solver
+            # higher order (RK4) -> slopes fall as dt shrinks
+
+def check_convergence(solver, log_path, ratio_tol = 1.5):
+
+    # getting csv paths and sim lengths
+    paths, lengths = get_conv_csvs(solver, log_path)
+
+    # making sure there are enough runs 
+    if len(paths) < 3:
+        raise SystemExit("need at least 3 runs with different dt for a convergence check, *make sure the notes col is labeled with 'conv'*")
+
+    # getting a list of data from all runs in convergence check
+    data = [pd.read_csv(path) for path in paths]
+
+
+
+
+    ns = [df["n"].to_numpy() for df in data]
+
+    print("still need do!")
+
+
+
 
 def main():
+
     # setting up to take cmd line args
     parser = argparse.ArgumentParser(description="validate one solver.")
     parser.add_argument("solver")
+    parser.add_argument("log_path")
     args = parser.parse_args()
 
     # getting the solver user spec
     print(f"== Validation: {args.solver} ==")
     solver = args.solver
+    log_path = args.log_path # now taking log_path as a cmd line arg
 
-    # finding all equilibrium test csvs and their simulated runtimes
-    paths, lengths = get_equil_csvs(solver)
+    # seeing if steady-state checks pass, should be no change across length of sim
+    check_equilibrium(solver, log_path)
 
-    # seeimg if steady state checks pass
-    check_equilibrium(paths, lengths)
+    # checking if solver converges
+    check_convergence(solver, log_path)
 
-    paths, lengths = get_conv_csvs(solver)
-
-    print(paths, lengths)
+    
 
 # runnning main
 if __name__ == "__main__":
