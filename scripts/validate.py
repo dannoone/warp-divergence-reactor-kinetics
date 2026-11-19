@@ -76,7 +76,7 @@ def check_equilibrium(solver, log_path, tol = 1e-10):
             unit = "h"
 
         # reporting test result
-        print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>\n")
+        print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>")
 
 def get_conv_csvs(solver, log_path):
 
@@ -102,7 +102,7 @@ def get_conv_csvs(solver, log_path):
     # getting CSV paths
     paths = [f"output/run_{id:03d}.csv" for id in run_ids]
 
-    return paths, rows["sim_length"].to_list()
+    return paths, rows["sim_length"].to_list(), rows["time_step"].to_list()
 
 # SOME NOTES ON CONVERGENCE CHECKS
 # euler -> 1st order method, for step size dt, off from true answer by amt propto h
@@ -119,7 +119,20 @@ def get_conv_csvs(solver, log_path):
 def check_convergence(solver, log_path, ratio_tol = 1.5):
 
     # getting csv paths and sim lengths
-    paths, lengths = get_conv_csvs(solver, log_path)
+    paths, lengths, dts = get_conv_csvs(solver, log_path)
+
+    temp_df = pd.DataFrame({
+        "dts": dts,
+        "paths": paths,
+        "lengths": lengths
+    })
+
+    temp_df = temp_df.sort_values("dts", ascending=False)
+    temp_df = temp_df.reset_index(drop=True)
+
+    paths = temp_df["paths"].to_list()
+    lengths = temp_df["lengths"].to_list()
+    dts = temp_df["dts"].to_list()
 
     # making sure there are enough runs 
     if len(paths) < 3:
@@ -128,14 +141,29 @@ def check_convergence(solver, log_path, ratio_tol = 1.5):
     # getting a list of data from all runs in convergence check
     data = [pd.read_csv(path) for path in paths]
 
+    # checking for same save times -> would cause issues in checks below if not
     for df in data[1:]:
         if len(df) != len(data[0]) or not np.allclose(df["t"], data[0]["t"]):
             raise SystemExit("convergence runs don't share the same save times")
 
-
+    # getting relative power level cols for each conv run
     ns = [df["n"].to_numpy() for df in data]
 
-    print("still need do!")
+    Cs = []
+
+    # finding those slope values (Cs) as discussed above signature
+    print("  \n  CONVERGENCE CHECKS ~")
+    for i in range(len(paths) - 1):
+        diff = np.abs(ns[i] - ns[i + 1]).max() # take the n col from a and find abs diff from n col of b, get the max abs diff
+        slope = diff / abs(dts[i] - dts[i + 1]) # take this max abs diff between n cols of runs a and b to get C by dividing by abs dif of time steps (dts)
+        Cs.append(slope) # append it to the list
+        print(f"    {dts[i]} -> {dts[i+1]}    max|dn| {diff:.2e}    slope {slope:.3f}")
+
+    # judging convergence: two smallest dt pairs should have about same slope
+    a, b = Cs[-2], Cs[-1]
+    ratio = max(a,b) / min(a,b)
+    status = "PASS" if ratio <= ratio_tol else "*FAIL*"
+    print(f"    \n      ~last two slopes~: {status} -- -- -- {'only' if status == "PASS" else ""} differ by x{ratio:.2f}\n")
 
 
 
