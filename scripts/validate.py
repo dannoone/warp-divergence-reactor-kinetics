@@ -87,16 +87,16 @@ def check_equilibrium(solver, log_path, tol = 1e-10):
         print(f"    {length}{unit} {path} : {check} -- -- worst drift <{worst_drift:.2e}>")
 
 def get_conv_csvs(solver, log_path, sim_length):
-
     """
-            Function will use the input solver name to get all csvs which will be used for an convergence check. All which are from that solver, 
-            and have 'conv' in the notes col, and specified sim_length
-    
-            Input:
-                solver (string): the solver to run validation checks for
-    
-            Returns:
-                equil_csvs (list): list will all of the csv names which will be used for specifically equilibirum checks
+    Function will use the input solver name to get all csvs which will be used for a convergence check. All which are from that solver, 
+    have 'conv' in their note column in the log, and were run for the simulation length specified
+
+    Parameters:
+    solver (string): the solver to run validation checks for
+    log_path (string): path to the log to search in
+
+    Returns:
+    list: list with all of the csv names which will be used for specifically equilibirum checks
     """
     
     # reading log, printing message if not readable
@@ -133,7 +133,17 @@ def get_conv_csvs(solver, log_path, sim_length):
             # higher order (RK4) -> slopes fall as dt shrinks
 
 def check_convergence(solver, log_path, sim_length, ratio_tol = 1.5):
+    """
+    Function takes all run data which is specified as a convergence check for a specific solve and simulation time in log, and checks to ensure that 
+    the max absolute value of realtive power (max|dn|) decreases as time step dt does, and that the slope C remains constant across time steps within some tolerance.
 
+    Parameters:
+    solver (string): the solver to check convergence for.
+    log_path (string): path where the log is located in the directory.
+    sim_length(int): simulation length to run convergence checks for (in seconds)
+    ratio_tol(float): tolerance ratio, as long as difference between smallest dt pair slopes is below, PASS, otherwise FAIL
+
+    """
     # getting csv paths and sim lengths
     paths, lengths, dts = get_conv_csvs(solver, log_path, sim_length)
 
