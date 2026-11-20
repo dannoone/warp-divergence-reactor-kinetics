@@ -192,7 +192,7 @@ def check_convergence(solver, log_path, sim_length, ratio_tol = 1.5):
 
     # finding those slope values (Cs) as discussed above signature
     print(f"  \n  CONVERGENCE CHECKS [{length}{unit}] ~")
-    print(f"    {'dt_a':>8}    {'dt_b':>8}     {'max |dn|':>10}    {'slope':>10}")
+    print(f"    {'dt_a':>8}    {'dt_b':>8}     {'max |dn|':>9}    {'slope':>8}")
     for i in range(len(paths) - 1):
         diff = np.abs(ns[i] - ns[i + 1]).max() # take the n col from a and find abs diff from n col of b, get the max abs diff
         slope = diff / abs(dts[i] - dts[i + 1]) # take this max abs diff between n cols of runs a and b to get C by dividing by abs dif of time steps (dts)
