@@ -4,20 +4,28 @@ import numpy as np
 
 def get_equil_csvs(solver, log_path):
     """
-        Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
+    Function will use the input solver name to get all csvs which will be used for an equilibrium check. All which are from that solver, and have no input reactivity
 
-        Input:
-            solver (string): the solver to run validation checks for
+    Parameters:
+    solver (string): the solver to run validation checks for
+    log_path (string): path to the log to search in
 
-        Returns:
-            equil_csvs (list): list will all of the csv names which will be used for specifically equilibirum checks
+    Returns:
+    equil_csvs (list): list will all of the csv names which will be used for specifically equilibirum checks
     """
 
-    # reading log
-    log = pd.read_csv(log_path) 
+    # reading log, printing message if not readable
+    try: 
+        log = pd.read_csv(log_path)
+    except FileNotFoundError:
+        raise SystemExit(f"The specified log path '{log_path}' was not found.")
+     
 
     ## getting rows from log where solver is one spec, and no reactivity input
     rows = log[(log["solver"] == solver) & (log["reactivity_input"] == 0)]
+
+    if len(rows) == 0:
+        raise SystemExit(f"There were no equilibrium check runs found for the specified solver '{solver}'")
 
     # getting run IDs to find CSV paths
     run_ids = rows["run_id"].to_list()
