@@ -65,7 +65,8 @@ int main (int argc, char ** argv) {
         auto end = chrono::steady_clock::now();
         double run_time = chrono::duration<double>(end - start).count();
 
-        cout << "steps = " << resultFinal.n_steps
+        cout << "Running..." << "solver = " << solver << ", rho = " << sc.D << ", step size = " << dt << "\n  Saving every: " << save_every << " steps" << endl;
+        cout << "    ~SUMMARY~    \n  steps = " << resultFinal.n_steps
              << "\n  saved_rows = " << traj.size()
              << "\n  final n = " << resultFinal.final_state[n_idx] 
              << "\n  runtime = " << run_time << "s" << endl;
@@ -96,7 +97,7 @@ int main (int argc, char ** argv) {
                 out << "\n";
             }
 
-            cout << "wrote " << traj.size() << " rows to " << filename << endl; // confirmation message
+            cout << "wrote " << traj.size() << " rows to " << filename << "\n" << endl; // confirmation message
         }
 
         append_log_row(log_path, run_id, "sequential", solver, sc.D, sc.t_s, sc.t_end, dt, save_every, record_interval_placeholder, resultFinal.n_steps, resultFinal.final_state[n_idx], run_time, note);
