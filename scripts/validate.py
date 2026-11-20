@@ -99,11 +99,18 @@ def get_conv_csvs(solver, log_path, sim_length):
                 equil_csvs (list): list will all of the csv names which will be used for specifically equilibirum checks
     """
     
-    # reading log
-    log = pd.read_csv(log_path) 
+    # reading log, printing message if not readable
+    try: 
+        log = pd.read_csv(log_path)
+    except FileNotFoundError:
+        raise SystemExit(f"The specified log path '{log_path}' was not found.") 
     
     ## getting rows from log where solver is the one specified, and the runs are for convergence checks 
     rows = log[(log["solver"] == solver) & (log["note"].str.contains("conv", na=False)) & (log["sim_length"] == sim_length)]
+
+    # making sure there are runs found in the log for the solver spec and for conv check
+    if len(rows) == 0:
+            raise SystemExit(f"There were no convergence check runs found for the specified solver '{solver}'")
     
     # getting run IDs to find CSV paths
     run_ids = rows["run_id"].to_list()
