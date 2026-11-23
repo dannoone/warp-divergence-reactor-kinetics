@@ -14,3 +14,7 @@ Claude chatbot pro version in my browser
 - Helped with C++ syntax as I am still very new to the language, python was much more...user-friendly...
 - Helped me decide which tests to run on a basic level -> implemented largely on my own so this is how I tested any code Claude helped me with
 - Helped me decide on an overall structure for the reactor model
+- Helped with learning how to script the validation runs w/ bash
+
+### Conceptual
+- Helped decide which checks to do to validate solvers
