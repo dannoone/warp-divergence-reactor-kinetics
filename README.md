@@ -40,7 +40,20 @@ To calculate dollars of reactivity $\rightarrow \frac{\rho}{\beta}$ <br>
 * With $\beta \approx 0.65%$ for U-235, ROC of power is slowed enough to be controlled
 
 ### Thermal Feedback Model
-* Further info about heat component of model
+* Starting with how much heat the reactor generates, denoted by $P = P_0 \cdot n_r$
+    * where: $P_0$ and $n_r$ are full power heat and relative power respectively
+        * *reminder* - relative power is 1 when reactor is at full power
+
+* Then have to represent where this heat will land in the system...
+
+    * Heat released into fuel:
+        * $f_f \cdot P$
+
+    * Heat released into coolant:
+        * $f_c = (1 - f_f) \cdot P$
+
+    * Heat moving from fuel to coolant:
+        * $\Omega \cdot (T_f - T_c)$
 
 ### Isotope Poisoning
 * Further info about I/Xe heat component of model
@@ -73,7 +86,243 @@ To calculate dollars of reactivity $\rightarrow \frac{\rho}{\beta}$ <br>
 
 ### **Isotope Rate Equations**
 
-## PARAMETERS: Sources & Explanations
+## Parameters: Overview & Sources
+
+<h3 align="center"><u>Kinetics</u></h3>
+<div align="center">
+  <table>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+      <th>Value</th>
+      <th>Unit</th>
+      <th>Source</th>
+    </tr>
+    <tr>
+      <td align="center">&beta;<sub>i</sub></td>
+      <td>delayed fraction group i</td>
+      <td>not included because there are multiple</td>
+      <td>-</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&lambda;<sub>i</sub></td>
+      <td>precursor decay rate i</td>
+      <td>not included because there are multiple</td>
+      <td>1/s</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&Lambda;</td>
+      <td>prompt neutron generation time</td>
+      <td>1.0e-4</td>
+      <td>s</td>
+      <td>[CR]</td>
+    </tr>
+  </table>
+</div>
+
+<h3 align="center"><u>Thermal Model</u></h3>
+<div align="center">
+  <table>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+      <th>Value</th>
+      <th>Unit</th>
+      <th>Source</th>
+    </tr>
+    <tr>
+      <td align="center">P<sub>0</sub></td>
+      <td>nominal thermal power</td>
+      <td>2500</td>
+      <td>MW</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">f<sub>f</sub></td>
+      <td>fraction of fission heat deposited into fuel</td>
+      <td>0.98</td>
+      <td>-</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&mu;<sub>f</sub></td>
+      <td>fuel heat capacity</td>
+      <td>26.3</td>
+      <td>MW*s/K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&mu;<sub>c</sub></td>
+      <td>coolant heat capacity</td>
+      <td>70.5</td>
+      <td>MW*s/K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&Omega;</td>
+      <td>fuel-to-coolant heat transfer</td>
+      <td>6.53</td>
+      <td>MW/K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">M</td>
+      <td>coolant flow x heat capacity</td>
+      <td>92.8</td>
+      <td>MW/K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">T<sub>e</sub></td>
+      <td>coolant inlet temperature</td>
+      <td>563.15</td>
+      <td>K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&alpha;<sub>f</sub></td>
+      <td>fuel reactivity feedback</td>
+      <td>-5.0e-5</td>
+      <td>1/K</td>
+      <td>[CR]</td>
+    </tr>
+    <tr>
+      <td align="center">&alpha;<sub>c</sub></td>
+      <td>coolant reactivity feedback</td>
+      <td>+1.0e-5</td>
+      <td>1/K</td>
+      <td>[CR]</td>
+    </tr>
+  </table>
+</div>
+
+<h3 align="center"><u>Iodine & Xenon</u></h3>
+<div align="center">
+  <table>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+      <th>Value</th>
+      <th>Unit</th>
+      <th>Source</th>
+    </tr>
+    <tr>
+      <td align="center">&gamma;<sub>I</sub></td>
+      <td>I-135 fission yield (incl. Te-135 parents)</td>
+      <td>0.059</td>
+      <td>-</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&gamma;<sub>X</sub></td>
+      <td>Xe-135 fission yield</td>
+      <td>0.059</td>
+      <td>-</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&lambda;<sub>I</sub></td>
+      <td>I-135 decay rate</td>
+      <td>2.9e-5</td>
+      <td>1/s</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&lambda;<sub>X</sub></td>
+      <td>Xe-135 decay rate</td>
+      <td>2.1e-5</td>
+      <td>1/s</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&sigma;<sub>X</sub></td>
+      <td>Xe-135 absorption cross-section</td>
+      <td>3.0e-18</td>
+      <td>cm<sup>2</sup></td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&phi;<sub>0</sub></td>
+      <td>full-power neutron flux</td>
+      <td>3.0e13</td>
+      <td>n/cm<sup>2</sup>/s</td>
+      <td>unverified</td>
+    </tr>
+    <tr>
+      <td align="center">&nu;</td>
+      <td>neutrons per fission (U-235 thermal)</td>
+      <td>2.4355</td>
+      <td>-</td>
+      <td>unverified</td>
+    </tr>
+  </table>
+</div>
+
+
+
+<h3 align="center"><u>Derived</u></h3>
+<div align="center">
+  <table>
+    <tr>
+      <th>Symbol</th>
+      <th>Meaning</th>
+      <th>Value</th>
+      <th>Unit</th>
+      <th>Source</th>
+    </tr>
+    <tr>
+      <td align="center">&gamma;<sub>I</sub></td>
+      <td>I-135 fission yield (incl. Te-135 parents)</td>
+      <td>0.059</td>
+      <td>-</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&gamma;<sub>X</sub></td>
+      <td>Xe-135 fission yield</td>
+      <td>0.059</td>
+      <td>-</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&lambda;<sub>I</sub></td>
+      <td>I-135 decay rate</td>
+      <td>2.9e-5</td>
+      <td>1/s</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&lambda;<sub>X</sub></td>
+      <td>Xe-135 decay rate</td>
+      <td>2.1e-5</td>
+      <td>1/s</td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&sigma;<sub>X</sub></td>
+      <td>Xe-135 absorption cross-section</td>
+      <td>3.0e-18</td>
+      <td>cm<sup>2</sup></td>
+      <td>[DJ]</td>
+    </tr>
+    <tr>
+      <td align="center">&phi;<sub>0</sub></td>
+      <td>full-power neutron flux</td>
+      <td>3.0e13</td>
+      <td>n/cm<sup>2</sup>/s</td>
+      <td>unverified</td>
+    </tr>
+    <tr>
+      <td align="center">&nu;</td>
+      <td>neutrons per fission (U-235 thermal)</td>
+      <td>2.4355</td>
+      <td>-</td>
+      <td>unverified</td>
+    </tr>
+  </table>
+</div>
 
 ## Directory Strucure & Plan
 ## Structure (so far)
@@ -106,3 +355,11 @@ build/test_solvers
 ```
 
 # REFERENCES
+
+<a id="CR"></a>**[CR]** Chen, X., & Ray, A. (2020). On Singular Perturbation of Neutron Point Kinetics in the Dynamic Model of a PWR Nuclear Power Plant. *Sci*, 2(2), 36. https://doi.org/10.3390/sci2020036
+
+<a id="DJ"></a>**[DJ]** Djaroum, B., Mohammedi, B., Khelil, A. K., & Laouar, S. (2023). Modeling of nuclear reactor core for power control simulation with temperature feedback and xenon concentration effect. *Algerian Journal of Engineering and Technology*, 8(2), 212–219. https://doi.org/10.57056/ajet.v8i2.125
+
+<a id="MER"></a>**[MER]** Mercier, B., Ziliang, Z., Liyi, C., & Nuoya, S. (2020). Modeling and control of xenon oscillations in thermal neutron reactors. *EPJ Nuclear Sciences & Technologies*, 6, 48. https://www.epj-n.org/articles/epjn/full_html/2020/01/epjn190079/epjn190079.html
+
+<a id="DOE"></a>**[DOE]** U.S. Department of Energy (1993). *DOE Fundamentals Handbook: Nuclear Physics and Reactor Theory*, DOE-HDBK-1019/2-93, Module 3: Reactor Theory (Nuclear Parameters).
