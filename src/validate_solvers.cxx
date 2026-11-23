@@ -65,11 +65,11 @@ int main (int argc, char ** argv) {
         auto end = chrono::steady_clock::now();
         double run_time = chrono::duration<double>(end - start).count();
 
-        cout << "Running..." << "solver = " << solver << ", rho = " << sc.D << ", step size = " << dt << "\n  Saving every: " << save_every << " steps" << endl;
+        cout << "Running..." << "\n  solver = " << solver << ", rho = " << sc.D << ", step size = " << dt << "\n  Saving every: " << save_every << " steps, Simulated Time: " << sc.t_end << " seconds " << endl;
         cout << "    ~SUMMARY~    \n  steps = " << resultFinal.n_steps
-             << "\n  saved_rows = " << traj.size()
-             << "\n  final n = " << resultFinal.final_state[n_idx] 
-             << "\n  runtime = " << run_time << "s" << endl;
+             << "\n    saved_rows = " << traj.size()
+             << "\n    final n = " << resultFinal.final_state[n_idx] 
+             << "\n    runtime = " << run_time << "s" << endl;
 
         // log path
         filesystem::create_directories("output"); // create output dir if does not exist
