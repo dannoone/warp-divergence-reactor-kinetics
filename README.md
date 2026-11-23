@@ -32,7 +32,7 @@ To calculate dollars of reactivity $\rightarrow \frac{\rho}{\beta}$ <br>
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; $\beta \approx 0.0065$ for U-235
 
 ### Delayed Neutron Groups
-* By Products/Precursors of fission go through a process called beta-decay which leads to the emission of neutrons
+* Byproducts/Precursors of fission go through a process called beta-decay which leads to the emission of neutrons
     * Occurs on a timescale of seconds to minutes after a fission reaction
 
 * Without delayed neutrons, the rate of change of power would be very fast
@@ -44,16 +44,23 @@ To calculate dollars of reactivity $\rightarrow \frac{\rho}{\beta}$ <br>
     * where: $P_0$ and $n_r$ are full power heat and relative power respectively
         * *reminder* - relative power is 1 when reactor is at full power
 
-* Then have to represent where this heat will land in the system...
-
+* Then have to represent where this heat will land in the system (and how much of it)... <br>
+&nbsp;&nbsp;&nbsp;&nbsp; *NOTE* - a distinction is made between coolant temperature entering the core ($T_e$), and leaving ($T_l$) <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; $T_c$ is the average coolant temperature: $T_c = (T_l + T_e) / 2$
     * Heat released into fuel:
         * $f_f \cdot P$
 
     * Heat released into coolant:
-        * $f_c = (1 - f_f) \cdot P$
+        * $(1 - f_f) \cdot P$
 
     * Heat moving from fuel to coolant:
-        * $\Omega \cdot (T_f - T_c)$
+        * $Q_{fc} = \Omega \cdot (T_f - T_c)$
+      
+    * Heat carried off by coolant flow
+        * $Q_{out} = M \cdot (T_l - T_e)$
+
+* Heat capacities here for the coolant and fuel measure how much energy (in MJ) it takes to warm the medium by 1 Kelvin
+  * \*The values for $\mu_f \text{ and } \mu_c$ are listed in the parameter section below\*
 
 ### Isotope Poisoning
 * Further info about I/Xe heat component of model
@@ -82,7 +89,15 @@ To calculate dollars of reactivity $\rightarrow \frac{\rho}{\beta}$ <br>
 
 ### **Thermal Feedback Rate Equations **
 
-1) **Fuel **
+1) **Fuel**
+  $$
+  \frac{dT_f}{dt} = \frac{f_f \cdot P - Q_{fc}}{\mu_f}
+  $$
+
+2) **Coolant**
+  $$
+  \frac{dT_l}{dt} = \frac{(1 - f_f) \cdot P + Q_{fc} - Q_{out}}{\mu_c}
+  $$
 
 ### **Isotope Rate Equations**
 
