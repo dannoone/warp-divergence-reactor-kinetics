@@ -88,14 +88,14 @@ inline Params make_params() { // inline included to avoid mult definition error
     p.alpha_f = -5.0e-5;
     p.alpha_c = 1.0e-5;
 
-        // Iodine & Xenon (Djaroum 2023)
+        // Iodine & Xenon (MRT for phi_0 and DOE for nu)
     p.gamma_I = 0.059;
     p.gamma_X = 0.003;
     p.lamb_I = 2.9e-5;
     p.lamb_X = 2.1e-5;
     p.sigma_X = 3.0e-18;
-    p.phi_0 = 3.0e13;
-    p.nu = 2.4355;
+    p.phi_0 = 3.7e13;
+    p.nu = 2.42;
 
     // GROUP B -> calculating derived constants
     p.beta = 0.0;
