@@ -55,7 +55,7 @@ To make sure that the model and solvers function on your machine...
 ```
 g++ -std=c++17 src/test_reactor.cxx -o build/test_reactor
 g++ -std=c++17 src/test_solvers.cxx -o build/test_solvers
-build/test_reactors && build.text_solvers
+build/test_reactor && build/test_solvers
 ```
 
 To reproduce the validation... <br>
@@ -102,7 +102,7 @@ python scripts/run_plots.py <solver> <log_path>
 
 <br>
 
-![48 h response](output/plots/euler_48h.png)
+![48 h response](imgs/euler_48h.png)
 
 
 Plot Depicts: relative change in power, iodine, and xenon after a reactivity step. <br>
