@@ -25,7 +25,7 @@ def val_plot_48h(solver, log_path):
     # getting time in hours
     hours = data["t"] / 3600
 
-    fig, axes = plt.subplots(3, 1, sharex=True, figsize = (8,9))
+    fig, axes = plt.subplots(3, 1, sharex=True, figsize = (6,7))
 
     labels = {"n": r"$\Delta n / n_0$", "I": r"$\Delta \mathcal{I} / I_0$", "X": r"$\Delta Xe / Xe_0$"}
 
