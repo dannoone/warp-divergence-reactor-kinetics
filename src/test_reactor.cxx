@@ -17,7 +17,7 @@ static int failures = 0;
  */
 static void check(const string& name, double got, double want, double tol) {
     bool ok = fabs(got - want) <= tol; // only true if got within tol of want
-    cout << (ok ? "PASS " : "FAIL ") << name << " (got " << got << ", want " << want << ")\n";
+    cout << (ok ? "    PASS " : "    FAIL ") << name << " (got " << got << ", want " << want << ")\n";
     if (!ok) failures++; // inc failures if check FAILS
 }
 
@@ -29,6 +29,7 @@ int main () {
 
     // === 1. derived constants: checking against hand calculated numbers === //
 
+    cout << "Derived Constant Tests" << endl;
     // beta = sum of six delayed fraction beta_i
     check("beta = sum of beta_i", p.beta, 0.006502, 1e-9);
 
@@ -46,6 +47,16 @@ int main () {
     // k_X from formula
     double k_X_hand = (0.059 + 0.003) / 2.42 * 1.11e-4 / (2.1e-5 + 1.11e-4);
     check("k_X (xenon reactivity coefficient)", p.k_X, k_X_hand, 1e-9);
+
+    // === 2. steady-state: w/ no input every rate must be approx. 0 === //
+    cout << "Steady-State Tests" << endl;
+    Scenario none = {0.0, 1.0, 500.0}; // D = 0, no rxr input
+    dydt.fill(999.0); // filling w/ poison values to easily catch if compute_rates skips any
+    compute_rates(0.0, y0, p, none, dydt);
+    for (int i = 0; i < 11; i++) {
+        check("steady-state rate [" + to_string(i) + "] = 0", dydt[i], 0.0, 1e-12);
+    }
+
     
     return failures == 0 ? 0 : 1;
 }
