@@ -84,12 +84,12 @@ python scripts/run_plots.py <solver> <log_path>
     </tr>
     <tr>
     <td>Convergence 300 s</td>
-      <td>Error shrinks as dt shrinks (Euler: constant slope) | slopes `<...>`</td>
+      <td>Error shrinks as dt shrinks (Euler: constant slope)</td>
       <td>PASS</td>
     </tr>
     <tr>
     <td>Convergence 48 h</td>
-      <td> Same, over the xenon timescale | slopes `<...>`</td>
+      <td> Same, over the xenon timescale</td>
       <td>PASS</td>
     </tr>
     <tr>

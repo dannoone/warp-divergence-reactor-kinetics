@@ -1,7 +1,26 @@
 #include <iostream>
 #include <cmath>
+#include <string>
 #include "reactor.hxx"
 using namespace std;
+
+// Test helper var, running count of failed checks
+static int failures = 0;
+
+/**
+ * @brief Method compares a computed value to an expected one, prints PASS/FAIL, and increments failed checks
+ * 
+ * @param name What is being tested
+ * @param got Value from code
+ * @param want Expected value
+ * @param tol tolerance level for comparison
+ */
+static void check(const string& name, double got, double want, double tol) {
+    bool ok = fabs(got - want) <= tol; // only true if got within tol of want
+    cout << (ok ? "PASS " : "FAIL ") << name << " (got " << got << ", want " << want << ")\n";
+    if (!ok) failures++; // inc failures if check FAILS
+}
+
 
 int main () {
     Params p = make_params(); // getting struct of all rxr parameters
@@ -22,7 +41,7 @@ int main () {
 
     int bad_rates = 0;
     for (int i = 0; i < 11; i++) {
-        if (dydt[i] > 1e-9 || dydt[i] < -1e-9) { // adding up rats that are outside where they should be for steady state rxr
+        if (dydt[i] > 1e-9 || dydt[i] < -1e-9) { // adding up rates that are outside where they should be for steady state rxr
             bad_rates++;
         }
     }
