@@ -53,10 +53,12 @@ Requires g++ with C++17 and Python 3 with pandas, numpy, and matplotlib.
 
 To make sure that the model and solvers function on your machine...
 ```
-g++ -std=c++17 src/test_reactor.cxx -o build/test_reactor
-g++ -std=c++17 src/test_solvers.cxx -o build/test_solvers
+g++ -std=c++17 -Wall -Wextra -Wshadow -O2 src/test_reactor.cxx -o build/test_reactor
+g++ -std=c++17 -Wall -Wextra -Wshadow -O2 src/test_solvers.cxx -o build/test_solvers
 build/test_reactor && build/test_solvers
 ```
+
+*NOTE* -> while this is messy right now, things will most likely be combined into bash scripts later to make these steps more streamlined.
 
 To reproduce the validation... <br>
 - need to choose a solver to validate with and bash script will run 14 different validation runs
