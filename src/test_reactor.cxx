@@ -57,6 +57,27 @@ int main () {
         check("steady-state rate [" + to_string(i) + "] = 0", dydt[i], 0.0, 1e-12);
     }
 
+    // === 3. reactivity step switches on a t_s === //
+    cout << "Reactivity Step Tests" << endl;
+    Scenario step = {0.1, 1.0, 500.0}; // +0.1$ step at t = 1s
+    dydt.fill(999.0);
+    compute_rates(0.5, y0, p, step, dydt); // t = 0.5 s - BEFORE STEP, no changes
+    check("before step: dn = 0", dydt[n_idx], 0.0, 1e-9);
+
+    dydt.fill(999.0);
+    compute_rates(2, y0, p, step, dydt); // t = 2 s - AFTER STEP
+    check("after +0.1$ step: dn = 0.1*beta/Lambda", dydt[n_idx], 0.1 * 0.006502 / 1.0e-4, 1e-6);
+    
+    // Step changes only rho, only n depends on rho, thus every OTHER state depends on state that has not moved yet
+    for (int i = 1; i < 11; i++) {
+        check("after +0.1$ step: other rate [" + to_string(i) + "] = 0", dydt[i], 0.0, 1e-12);
+    }
+
+    // now testing negative step
+    Scenario neg = {-0.1, 1.0, 500.0};
+    compute_rates(2.0, y0, p, neg, dydt);
+    check("after -0.1$ step: dn is negative", dydt[n_idx], -0.1 * 0.006502 / 1.0e-4, 1e-9);
+
     
     return failures == 0 ? 0 : 1;
 }
