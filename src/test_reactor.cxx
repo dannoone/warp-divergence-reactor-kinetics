@@ -78,6 +78,25 @@ int main () {
     compute_rates(2.0, y0, p, neg, dydt);
     check("after -0.1$ step: dn is negative", dydt[n_idx], -0.1 * 0.006502 / 1.0e-4, 1e-9);
 
-    
+    // === 4. feedback terms: testing effect of one state var perturbation on dn size and sign === //
+    cout << "Feedback Term Tests" << endl;
+    State y = y0;
+    y[X_idx] = 1.1; // 10% more Xe-135 than equilibrium
+    compute_rates(0.0, y, p, none, dydt);
+    check("xenon feedback: dn = -k_X*0.1/Lambda", dydt[n_idx], -k_X_hand * 0.1 / 1.0e-4, 1e-9);
+
+    y = y0;
+    y[Tf_idx] = p.Tf_0 + 10.0; // fuel 10 K hotter than steady state
+    compute_rates(0.0, y, p, none, dydt);
+    check("fuel feedback: dn = alpha_f*10/Lambda", dydt[n_idx], -5.0e-5 * 10.0 / 1.0e-4, 1.0e-9);
+
+    y = y0;
+    y[Tl_idx] = p.Tl_0 + 10.0; // outlet 10 K hotter
+    compute_rates(0.0, y, p, none, dydt);
+    check("coolant feedback: dn = alpha_c*5/Lambda", dydt[n_idx], 1.0e-5*5.0/1.0e-4, 1.0e-9);
+
+    // === summary === //
+    cout << "\n" << failures << " check(s) failed\n" << endl;
+
     return failures == 0 ? 0 : 1;
 }
